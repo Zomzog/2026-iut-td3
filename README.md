@@ -53,7 +53,7 @@ Adapter les conversions entre `HumanDto` et `HumanEntity` pour prendre en compte
 <details>
 <summary>Indice</summary>
 
-Voir la slide [« One-To-One unidirectionnel »](https://zomzog.fr/iut-spring-kotlin/c3/#/12).
+Voir la slide [« One-To-One unidirectionnel »](https://zomzog.fr/iut-spring-kotlin/c3/#/one-to-one-uni).
 
 Enregistrer un humain doit aussi enregistrer son contact : regarder l'attribut `cascade` de `@OneToOne`.
 
@@ -76,7 +76,7 @@ l'autre côté est l'inverse et le déclare avec `mappedBy`.
 <details>
 <summary>Indice</summary>
 
-Voir la slide [« One-To-One bi-directionnel »](https://zomzog.fr/iut-spring-kotlin/c3/#/13).
+Voir la slide [« One-To-One bi-directionnel »](https://zomzog.fr/iut-spring-kotlin/c3/#/one-to-one-bi).
 
 Le côté inverse est `ContactEntity` : sa propriété `human` doit être nullable (avec `null` par défaut),
 pour pouvoir créer un contact avant son humain.
@@ -129,7 +129,7 @@ Adapter les conversions entre `HumanDto` et `HumanEntity` pour prendre en compte
 <details>
 <summary>Indice</summary>
 
-Voir la slide [« One-To-Many unidirectionnel »](https://zomzog.fr/iut-spring-kotlin/c3/#/14).
+Voir la slide [« One-To-Many unidirectionnel »](https://zomzog.fr/iut-spring-kotlin/c3/#/one-to-many-uni).
 
 Pour une collection JPA, utiliser une `var` de type `MutableList` : JPA remplace la liste par la sienne.
 
@@ -157,7 +157,7 @@ Dans un `@OneToMany` / `@ManyToOne`, le côté propriétaire est toujours le `@M
 <details>
 <summary>Indice</summary>
 
-Voir les slides [« Many-To-One »](https://zomzog.fr/iut-spring-kotlin/c3/#/15) et [« One-To-Many unidirectionnel »](https://zomzog.fr/iut-spring-kotlin/c3/#/14).
+Voir les slides [« Many-To-One »](https://zomzog.fr/iut-spring-kotlin/c3/#/many-to-one) et [« One-To-Many unidirectionnel »](https://zomzog.fr/iut-spring-kotlin/c3/#/one-to-many-uni).
 
 C'est le `@ManyToOne` sur `PetEntity.human` qui enregistre le lien en base :
 dans la conversion de `HumanDto` vers `HumanEntity`, il ne faut pas oublier de renseigner `human` sur chaque animal.
@@ -187,7 +187,7 @@ Ce `endpoint` permet de supprimer un animal et répond 204 (No Content).
 
 Dans `DatabaseProxy`, charger l'humain, retirer l'animal de sa liste `pets`, puis enregistrer l'humain.
 
-Pour que l'animal retiré de la liste soit aussi supprimé de la base, voir la slide [`orphanRemoval`](https://zomzog.fr/iut-spring-kotlin/c3/#/18) :
+Pour que l'animal retiré de la liste soit aussi supprimé de la base, voir la slide [`orphanRemoval`](https://zomzog.fr/iut-spring-kotlin/c3/#/orphan-removal) :
 c'est une option du `@OneToMany`.
 
 </details>
@@ -201,7 +201,7 @@ Le décommenter (sélectionner les lignes commentées, puis `Ctrl+/`) : il doit 
 
 ## Exo Bonus - Requêtes dérivées
 
-Spring Data génère les requêtes à partir du nom des méthodes du `repository` (voir la slide [« Jpa Repository Custom Query »](https://zomzog.fr/iut-spring-kotlin/c2/#/52)).
+Spring Data génère les requêtes à partir du nom des méthodes du `repository` (voir la slide [« Jpa Repository Custom Query »](https://zomzog.fr/iut-spring-kotlin/c2/#/jpa-repository-custom-query)).
 
 Ajouter deux paramètres optionnels à GET /api/v1/humans :
 
