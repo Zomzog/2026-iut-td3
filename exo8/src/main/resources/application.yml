@@ -1,0 +1,9 @@
+spring:
+  main:
+    # Ce module ne fait qu'appeler un web-service : pas de serveur web à démarrer
+    web-application-type: none
+
+custom:
+  client:
+    base-url: http://localhost:8081
+    api-key: s3cr3t
