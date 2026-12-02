@@ -1,9 +1,13 @@
 package iut.nantes.exo0.controller
 
+import assertk.assertThat
+import assertk.assertions.isEqualTo
 import com.jayway.jsonpath.JsonPath
 import iut.nantes.exo0.DatabaseProxy
+import jakarta.persistence.EntityManager
+import org.hamcrest.Matchers.contains
+import org.hamcrest.Matchers.containsInAnyOrder
 import org.hamcrest.Matchers.hasItem
-import org.hamcrest.Matchers.not
 import org.junit.jupiter.api.Nested
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
@@ -24,11 +28,14 @@ class HumanControllerTest {
     @Autowired
     lateinit var databaseProxy: DatabaseProxy
 
+    @Autowired
+    lateinit var entityManager: EntityManager
+
     /** Crée un human via l'API et retourne son identifiant. */
-    private fun createHuman(name: String = "Joe", petKind: String = "DOG"): Int {
+    private fun createHuman(name: String = "Joe", hobbies: List<String> = emptyList()): Int {
         val body = mockMvc.post("/api/v1/humans") {
             contentType = APPLICATION_JSON
-            content = humanJson(name, petKind = petKind)
+            content = humanJson(name, hobbies = hobbies)
         }.andExpect {
             status { isCreated() }
         }.andReturn().response.contentAsString
@@ -82,7 +89,7 @@ class HumanControllerTest {
     }
 
     @Nested
-    inner class Exo0 {
+    inner class Exo1 {
         @Test
         fun `create a human with a contact`() {
             mockMvc.post("/api/v1/humans") {
@@ -109,7 +116,7 @@ class HumanControllerTest {
     }
 
     @Nested
-    inner class Exo2 {
+    inner class Exo3 {
         @Test
         fun `create a human with a pet`() {
             mockMvc.post("/api/v1/humans") {
@@ -138,10 +145,48 @@ class HumanControllerTest {
     }
 
     @Nested
-    inner class Exo4 {
+    inner class Exo5 {
+        @Test
+        fun `create a human with hobbies`() {
+            mockMvc.post("/api/v1/humans") {
+                contentType = APPLICATION_JSON
+                content = humanJson("Joe", hobbies = listOf("Kendama", "Origami"))
+            }.andExpect {
+                status { isCreated() }
+                jsonPath("$.name") { value("Joe") }
+                jsonPath("$.hobbies") { value(containsInAnyOrder("Kendama", "Origami")) }
+            }
+        }
+
+        @Test
+        fun `read the hobbies of a human`() {
+            val id = createHuman("Jane", hobbies = listOf("Kendama"))
+
+            mockMvc.get("/api/v1/humans/$id").andExpect {
+                status { isOk() }
+                jsonPath("$.hobbies") { value(contains("Kendama")) }
+            }
+        }
+
+        @Test
+        fun `two humans share the same hobby`() {
+            createHuman("Averell", hobbies = listOf("Kendama"))
+            createHuman("Jack", hobbies = listOf("Kendama"))
+
+            // Requête JPQL : elle utilise les noms de l'énoncé, l'entité `HobbyEntity` et sa propriété `name`.
+            val count = entityManager
+                .createQuery("select count(h) from HobbyEntity h where h.name = 'Kendama'", Long::class.javaObjectType)
+                .singleResult
+
+            assertThat(count).isEqualTo(1L)
+        }
+    }
+
+    @Nested
+    inner class Exo7 {
         @Test
         fun `delete a pet`() {
-            // Décommenter le code ci-dessous après l'ajout de `contact` et `pets` à HumanDto (exos 0 et 2)
+            // Exo 7 : décommenter le code ci-dessous (il ne compile pas avant l'ajout de `contact` et `pets` à HumanDto)
 //            val h = databaseProxy.saveHuman(HumanDto(null, "Joe", ContactDto("Joe@Doe.pom"), listOf(PetDto(null, "Java", 3, PetKind.DOG))))
 //            mockMvc.delete("/api/v1/humans/${h.humanId}/pets/${h.pets[0].id}") {
 //            }.andExpect {
@@ -155,37 +200,15 @@ class HumanControllerTest {
 //                jsonPath("$.contact.email") { value("Joe@Doe.pom") }
 //                jsonPath("$.pets") { isEmpty() }
 //            }
+//            // L'animal est supprimé de la base, pas seulement retiré de la liste de son humain.
+//            val remaining = entityManager
+//                .createQuery("select count(p) from PetEntity p where p.id = ${h.pets[0].id}", Long::class.javaObjectType)
+//                .singleResult
+//            assertThat(remaining).isEqualTo(0L)
         }
     }
 
-    @Nested
-    inner class ExoBonusQueries {
-        @Test
-        fun `search by name`() {
-            createHuman("Zorglub")
-            createHuman("Averell")
-
-            mockMvc.get("/api/v1/humans?name=zorg").andExpect {
-                status { isOk() }
-                jsonPath("$[*].name") { value(hasItem("Zorglub")) }
-                jsonPath("$[*].name") { value(not(hasItem("Averell"))) }
-            }
-        }
-
-        @Test
-        fun `search by pet kind`() {
-            createHuman("Catlover", petKind = "CAT")
-            createHuman("Doglover", petKind = "DOG")
-
-            mockMvc.get("/api/v1/humans?petKind=CAT").andExpect {
-                status { isOk() }
-                jsonPath("$[*].name") { value(hasItem("Catlover")) }
-                jsonPath("$[*].name") { value(not(hasItem("Doglover"))) }
-            }
-        }
-    }
-
-    private fun humanJson(name: String = "Joe", petName: String = "Java", petKind: String = "DOG") = """
+    private fun humanJson(name: String = "Joe", petName: String = "Java", hobbies: List<String> = emptyList()) = """
         {
             "name": "$name",
             "contact": {
@@ -195,9 +218,10 @@ class HumanControllerTest {
                 {
                     "name": "$petName",
                     "age": 3,
-                    "kind": "$petKind"
+                    "kind": "DOG"
                 }
-            ]
+            ],
+            "hobbies": [${hobbies.joinToString(", ") { "\"$it\"" }}]
         }
     """.trimIndent()
 }

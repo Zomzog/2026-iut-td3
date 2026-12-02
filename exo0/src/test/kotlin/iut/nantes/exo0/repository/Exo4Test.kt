@@ -1,6 +1,6 @@
 package iut.nantes.exo0.repository
 
-// Exo 3 : décommenter tout le fichier (sélectionner tout, puis Ctrl+/) une fois `PetEntity.human` créé.
+// Exo 4 : décommenter tout le fichier (sélectionner tout, puis Ctrl+/) une fois `PetEntity.human` créé.
 // Tant que la relation n'est pas bidirectionnelle, ce fichier ne compile pas.
 //
 //import assertk.assertThat
@@ -18,7 +18,7 @@ package iut.nantes.exo0.repository
 //
 //@DataJpaTest
 //@Import(DatabaseProxy::class)
-//class Exo3Test {
+//class Exo4Test {
 //    @Autowired
 //    lateinit var databaseProxy: DatabaseProxy
 //
